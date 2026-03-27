@@ -1,0 +1,28 @@
+ollama:
+  base_url: http://localhost:11434
+  model: qwen2.5:7b
+  timeout: 120
+  translate_timeout: 300
+
+email:
+  smtp_host: smtp.gmail.com
+  smtp_port: 587
+
+arxiv:
+  max_items: 10
+  categories:
+    - cs.AI
+    - cs.LG
+    - cs.CL
+
+news:
+  max_items: 10
+  sources:
+    - name: ITmedia AI
+      rss: https://rss.itmedia.co.jp/rss/2.0/aiplus.xml
+    - name: Google News AI
+      rss: https://news.google.com/rss/search?q=人工知能+OR+生成AI&hl=ja&gl=JP&ceid=JP:ja
+    - name: Zenn AI
+      rss: https://zenn.dev/topics/ai/feed
+    - name: Zenn LLM
+      rss: https://zenn.dev/topics/llm/feed
