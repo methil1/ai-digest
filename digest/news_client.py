@@ -24,6 +24,13 @@ def _parse_date(entry) -> datetime | None:
         return datetime(*entry.published_parsed[:6], tzinfo=timezone.utc)
     return None
 
+def _matches_filter_tags(entry, filter_tags: list[str]) -> bool:
+    if not filter_tags:
+        return True
+    entry_tags = [t.get("term", "") for t in entry.get("tags", [])]
+    entry_tags_str = " ".join(entry_tags).upper()
+    return any(ft.upper() in entry_tags_str for ft in filter_tags)
+
 def fetch_news(sources: list[dict], max_items: int = 10) -> list[NewsItem]:
     since = datetime.now(timezone.utc) - timedelta(hours=48)
     items: list[NewsItem] = []
@@ -35,9 +42,14 @@ def fetch_news(sources: list[dict], max_items: int = 10) -> list[NewsItem]:
             print(f"[RSS Error] {src['name']}: {e}")
             continue
 
+        filter_tags = src.get("filter_tags", [])
+
         for entry in feed.entries:
             dt = _parse_date(entry)
             if dt and dt < since:
+                continue
+
+            if not _matches_filter_tags(entry, filter_tags):
                 continue
 
             title = getattr(entry, "title", "").strip()

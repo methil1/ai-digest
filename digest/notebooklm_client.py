@@ -16,7 +16,7 @@ async def add_to_notebooklm(urls: list[str]) -> bool:
     async with async_playwright() as p:
         context = await p.chromium.launch_persistent_context(
             user_data_dir=PROFILE_DIR,
-            headless=False,
+            headless=True,
             args=[
                 "--no-first-run",
                 "--no-default-browser-check",

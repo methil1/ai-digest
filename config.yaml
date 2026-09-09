@@ -15,14 +15,13 @@ arxiv:
     - cs.LG
     - cs.CL
 
+note:
+  output_dir: articles
+
 news:
   max_items: 10
   sources:
-    - name: ITmedia AI
-      rss: https://rss.itmedia.co.jp/rss/2.0/aiplus.xml
-    - name: Google News AI
-      rss: https://news.google.com/rss/search?q=人工知能+OR+生成AI&hl=ja&gl=JP&ceid=JP:ja
-    - name: Zenn AI
-      rss: https://zenn.dev/topics/ai/feed
-    - name: Zenn LLM
-      rss: https://zenn.dev/topics/llm/feed
+    - name: Gigazine AI
+      rss: https://gigazine.net/news/rss_2.0/
+      filter_tags:
+        - AI

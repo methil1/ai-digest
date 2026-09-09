@@ -17,6 +17,7 @@ from digest.summarizer import summarize, translate_papers
 from digest.mailer import build_html, send_email
 from digest.storage import init_db, is_sent, mark_sent
 from digest.notebooklm_client import add_to_notebooklm
+from digest.note_writer import generate_note_article, save_article
 
 load_dotenv()
 CONFIG_PATH = Path(__file__).parent / "config.yaml"
@@ -27,7 +28,7 @@ def load_config() -> dict:
         return yaml.safe_load(f)
 
 
-async def run(dry_run: bool = False, no_summary: bool = False, notebooklm: bool = False):
+async def run(dry_run: bool = False, no_summary: bool = False, notebooklm: bool = False, note: bool = False):
     config = load_config()
     await init_db()
 
@@ -94,6 +95,21 @@ async def run(dry_run: bool = False, no_summary: bool = False, notebooklm: bool 
             print("\n--- AI要約 ---")
             print(summary_text)
         print("=" * 60)
+
+        # --- Note記事プレビュー（dry-run） ---
+        if note:
+            print("\nNote記事を生成中...")
+            article = await generate_note_article(
+                new_papers, new_news, summary_text,
+                base_url=config["ollama"]["base_url"],
+                model=config["ollama"]["model"],
+                timeout=config["ollama"].get("translate_timeout", 300),
+            )
+            print("\n" + "=" * 60)
+            print("【DRY RUN】Note記事プレビュー:")
+            print("=" * 60)
+            print(article)
+            print("=" * 60)
         return
 
     # --- メール送信 ---
@@ -121,6 +137,20 @@ async def run(dry_run: bool = False, no_summary: bool = False, notebooklm: bool 
         await mark_sent(n.url, n.title, n.source)
     print(f"DB記録: 論文{len(new_papers)}件 + ニュース{len(new_news)}件")
 
+    # --- Note記事生成 ---
+    if note:
+        print("Note記事を生成中...")
+        article = await generate_note_article(
+            new_papers, new_news, summary_text,
+            base_url=config["ollama"]["base_url"],
+            model=config["ollama"]["model"],
+            timeout=config["ollama"].get("translate_timeout", 300),
+        )
+        output_dir = config.get("note", {}).get("output_dir", "articles")
+        output_dir = str(Path(__file__).parent / output_dir)
+        saved_path = save_article(article, output_dir)
+        print(f"Note記事保存完了: {saved_path}")
+
     # --- NotebookLM ---
     if notebooklm:
         all_urls = [p.url for p in new_papers] + [n.url for n in new_news]
@@ -133,6 +163,7 @@ if __name__ == "__main__":
     parser.add_argument("--dry-run", action="store_true", help="メール送信せずに内容を表示")
     parser.add_argument("--no-summary", action="store_true", help="Ollama要約をスキップ")
     parser.add_argument("--notebooklm", action="store_true", help="NotebookLMにURLを自動追加")
+    parser.add_argument("--note", action="store_true", help="Note向け記事をMarkdownファイルに生成")
     args = parser.parse_args()
 
-    asyncio.run(run(dry_run=args.dry_run, no_summary=args.no_summary, notebooklm=args.notebooklm))
+    asyncio.run(run(dry_run=args.dry_run, no_summary=args.no_summary, notebooklm=args.notebooklm, note=args.note))
